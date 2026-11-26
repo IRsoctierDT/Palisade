@@ -140,10 +140,18 @@ export default function App() {
     [statuses, notes, events, analysis, incidentMeta]
   );
 
-  const verifiedCount = useMemo(
-    () => HARDENING_STEPS.filter((s) => statuses[s.id] === 'verified').length,
-    [statuses]
-  );
+  const handleCycleStepStatus = (stepId: string) => {
+    setStatuses((prev) => {
+      const current = prev[stepId] || 'pending';
+      const next: StepStatus =
+        current === 'verified'
+          ? 'in_progress'
+          : current === 'in_progress'
+            ? 'pending'
+            : 'verified';
+      return { ...prev, [stepId]: next };
+    });
+  };
 
   const handleDownloadRepoZip = () => {
     const zipBlob = buildZipBlob(
@@ -209,12 +217,13 @@ export default function App() {
   }, [activeSection, selectedStepId, incidentMeta.incidentId, isCustomDataset]);
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="min-h-screen bg-slate-100/70 text-slate-900">
       <Sidebar
         activeSection={activeSection}
-        onSelectSection={(sec) => handleNavigate(sec)}
-        verifiedCount={verifiedCount}
-        totalSteps={HARDENING_STEPS.length}
+        onSelectSection={handleNavigate}
+        steps={HARDENING_STEPS}
+        statuses={statuses}
+        selectedStepId={selectedStepId}
         findingsCount={analysis.totalFindings}
         mobileOpen={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}
@@ -228,11 +237,13 @@ export default function App() {
           onDownloadRepoZip={handleDownloadRepoZip}
         />
 
-        <main className="flex-1 w-full max-w-[1280px] mx-auto px-4 sm:px-8 py-8">
+        <main className="flex-1 w-full max-w-[1320px] mx-auto px-4 sm:px-8 py-7">
           {activeSection === 'overview' && (
             <OverviewView
               steps={HARDENING_STEPS}
               statuses={statuses}
+              onCycleStepStatus={handleCycleStepStatus}
+              events={events}
               analysis={analysis}
               accountId={incidentMeta.accountId}
               incidentId={incidentMeta.incidentId}
@@ -299,14 +310,13 @@ export default function App() {
         </main>
 
         <footer className="no-print border-t border-slate-200 bg-white mt-auto">
-          <div className="max-w-[1280px] mx-auto px-4 sm:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-            <span>Palisade · AWS Cloud Hardening &amp; Incident Response Audit Toolkit</span>
+          <div className="max-w-[1320px] mx-auto px-4 sm:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <span>Palisade · AWS Cloud Hardening &amp; Incident Response Dashboard</span>
             <span>CIS AWS Foundations Benchmark v3.0 · NIST SP 800-61r2</span>
           </div>
         </footer>
       </div>
 
-      {/* Transient Feedback Toast */}
       {toastMessage && (
         <div
           role="status"

@@ -19,23 +19,81 @@ interface RepositoryViewProps {
 
 const FOLDER_ORDER = ['root', 'scripts', 'templates', 'policies', 'data', 'docs'];
 
-const FOLDER_LABELS: Record<string, string> = {
-  root: 'palisade/',
-  scripts: 'palisade/scripts/',
-  templates: 'palisade/templates/',
-  policies: 'palisade/policies/',
-  data: 'palisade/data/',
-  docs: 'palisade/docs/',
+const FOLDER_META: Record<
+  string,
+  { label: string; folderText: string; activeBg: string; topAccent: string }
+> = {
+  root: {
+    label: 'palisade/',
+    folderText: 'text-slate-700',
+    activeBg: 'bg-slate-900 text-white',
+    topAccent: 'border-t-slate-700',
+  },
+  scripts: {
+    label: 'palisade/scripts/',
+    folderText: 'text-blue-700',
+    activeBg: 'bg-blue-600 text-white',
+    topAccent: 'border-t-blue-600',
+  },
+  templates: {
+    label: 'palisade/templates/',
+    folderText: 'text-amber-700',
+    activeBg: 'bg-amber-600 text-white',
+    topAccent: 'border-t-amber-500',
+  },
+  policies: {
+    label: 'palisade/policies/',
+    folderText: 'text-emerald-700',
+    activeBg: 'bg-emerald-600 text-white',
+    topAccent: 'border-t-emerald-600',
+  },
+  data: {
+    label: 'palisade/data/',
+    folderText: 'text-rose-700',
+    activeBg: 'bg-rose-600 text-white',
+    topAccent: 'border-t-rose-600',
+  },
+  docs: {
+    label: 'palisade/docs/',
+    folderText: 'text-indigo-700',
+    activeBg: 'bg-indigo-600 text-white',
+    topAccent: 'border-t-indigo-600',
+  },
 };
 
-function FileIcon({ language }: { language: RepoFileEntry['language'] }) {
-  if (language === 'python' || language === 'jinja') {
-    return <FileCode2 className="h-4 w-4 text-blue-700 shrink-0" />;
+function FileIcon({
+  language,
+  selected,
+}: {
+  language: RepoFileEntry['language'];
+  selected: boolean;
+}) {
+  if (language === 'python') {
+    return (
+      <FileCode2
+        className={`h-4 w-4 shrink-0 ${selected ? 'text-white' : 'text-blue-600'}`}
+      />
+    );
+  }
+  if (language === 'jinja') {
+    return (
+      <FileCode2
+        className={`h-4 w-4 shrink-0 ${selected ? 'text-white' : 'text-amber-600'}`}
+      />
+    );
   }
   if (language === 'json') {
-    return <FileJson className="h-4 w-4 text-amber-700 shrink-0" />;
+    return (
+      <FileJson
+        className={`h-4 w-4 shrink-0 ${selected ? 'text-white' : 'text-emerald-600'}`}
+      />
+    );
   }
-  return <FileText className="h-4 w-4 text-slate-500 shrink-0" />;
+  return (
+    <FileText
+      className={`h-4 w-4 shrink-0 ${selected ? 'text-white' : 'text-indigo-600'}`}
+    />
+  );
 }
 
 export function RepositoryView({ files, onDownloadRepoZip }: RepositoryViewProps) {
@@ -78,14 +136,17 @@ export function RepositoryView({ files, onDownloadRepoZip }: RepositoryViewProps
   };
 
   const lines = activeFile ? activeFile.content.split('\n') : [];
+  const activeFolderMeta = activeFile
+    ? FOLDER_META[activeFile.folder] || FOLDER_META.root
+    : FOLDER_META.root;
 
   return (
     <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-slate-200">
         <div>
-          <div className="text-xs font-medium text-slate-500">
-            Git-Ready Repository Structure · Python 3.10+ · Jinja2 · AWS IAM Policies
+          <div className="text-xs font-semibold text-indigo-700">
+            Git-Ready Repository Structure · Color-Coded by Artifact Layer
           </div>
           <h1 className="mt-1 font-display text-2xl font-bold tracking-tight text-slate-900">
             Palisade Repository &amp; Python Scripts
@@ -95,7 +156,7 @@ export function RepositoryView({ files, onDownloadRepoZip }: RepositoryViewProps
         <button
           type="button"
           onClick={onDownloadRepoZip}
-          className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-blue-700 hover:bg-blue-800 rounded-md transition-colors whitespace-nowrap shrink-0 self-start sm:self-auto"
+          className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-md transition-colors whitespace-nowrap shrink-0 self-start sm:self-auto"
         >
           <FolderArchive className="h-4 w-4" />
           <span>Download Complete Repo (.zip)</span>
@@ -104,11 +165,10 @@ export function RepositoryView({ files, onDownloadRepoZip }: RepositoryViewProps
 
       {/* File Tree + Code Viewer */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        {/* Directory Tree */}
         <aside className="xl:col-span-4 bg-white border border-slate-200 rounded-lg overflow-hidden">
           <div className="px-4 py-3 border-b border-slate-200 bg-slate-50/70 flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-700">Repository Tree</span>
-            <span className="font-mono text-xs tabular-nums text-slate-500">
+            <span className="font-mono text-xs tabular-nums text-indigo-700 font-semibold">
               {files.length} files
             </span>
           </div>
@@ -117,12 +177,13 @@ export function RepositoryView({ files, onDownloadRepoZip }: RepositoryViewProps
             {FOLDER_ORDER.map((folderKey) => {
               const folderFiles = groupedFolders.get(folderKey) || [];
               if (folderFiles.length === 0) return null;
+              const fMeta = FOLDER_META[folderKey] || FOLDER_META.root;
 
               return (
                 <div key={folderKey} className="space-y-1">
-                  <div className="flex items-center gap-1.5 px-2 py-1 text-[11px] font-mono font-semibold text-slate-500">
-                    <Folder className="h-3.5 w-3.5 text-slate-400" />
-                    <span>{FOLDER_LABELS[folderKey]}</span>
+                  <div className={`flex items-center gap-1.5 px-2 py-1 text-[11px] font-mono font-semibold ${fMeta.folderText}`}>
+                    <Folder className="h-3.5 w-3.5 shrink-0" />
+                    <span>{fMeta.label}</span>
                   </div>
                   <div className="space-y-0.5 pl-2">
                     {folderFiles.map((file) => {
@@ -134,18 +195,18 @@ export function RepositoryView({ files, onDownloadRepoZip }: RepositoryViewProps
                           onClick={() => setSelectedPath(file.path)}
                           className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 text-left rounded-md text-xs transition-colors ${
                             isSelected
-                              ? 'bg-slate-900 text-white font-medium'
+                              ? `${fMeta.activeBg} font-medium`
                               : 'text-slate-700 hover:bg-slate-100'
                           }`}
                         >
                           <span className="flex items-center gap-2 min-w-0">
-                            <FileIcon language={file.language} />
+                            <FileIcon language={file.language} selected={isSelected} />
                             <span className="font-mono truncate">{file.name}</span>
                           </span>
                           {file.dynamic && (
                             <span
-                              className={`text-[10px] shrink-0 ${
-                                isSelected ? 'text-slate-300' : 'text-slate-400'
+                              className={`text-[10px] font-medium shrink-0 ${
+                                isSelected ? 'text-white/85' : 'text-emerald-700'
                               }`}
                             >
                               Live
@@ -161,12 +222,11 @@ export function RepositoryView({ files, onDownloadRepoZip }: RepositoryViewProps
           </div>
         </aside>
 
-        {/* Source Viewer */}
         {activeFile && (
-          <div className="xl:col-span-8 bg-white border border-slate-200 rounded-lg overflow-hidden">
+          <div className={`xl:col-span-8 bg-white border border-slate-200 border-t-[3px] ${activeFolderMeta.topAccent} rounded-lg overflow-hidden`}>
             <div className="px-5 py-3.5 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-3">
               <div className="min-w-0">
-                <div className="font-mono text-xs font-semibold text-slate-900 truncate">
+                <div className={`font-mono text-xs font-semibold truncate ${activeFolderMeta.folderText}`}>
                   {activeFile.path}
                 </div>
                 <div className="text-xs text-slate-500 mt-0.5">
