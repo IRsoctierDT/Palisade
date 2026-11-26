@@ -1,0 +1,22 @@
+# Palisade AWS Hardening Audit Report
+
+| Field | Value |
+| :--- | :--- |
+| **AWS Account ID** | `{{ account_id }}` |
+| **Auditor** | {{ analyst }} |
+| **Audit Date (UTC)** | {{ report_date_utc }} |
+| **Baseline Standard** | CIS AWS Foundations Benchmark v3.0 |
+
+---
+
+## Hardening Control Checklist
+
+{% for step in steps %}
+### {{ step.number }}. {{ step.title }}
+
+- **Status:** {{ step.status }}
+- **CIS Control:** {{ step.cis_control }}
+- **Why It Matters:** {{ step.why_it_matters }}
+- **Practitioner Decision Note:** {{ step.decision_note }}
+
+{% endfor %}

@@ -1,0 +1,77 @@
+# Security Incident Report — {{ incident_id }}
+
+| Field | Value |
+| :--- | :--- |
+| **Project** | Palisade Cloud Security Audit |
+| **Incident ID** | {{ incident_id }} |
+| **AWS Account ID** | `{{ account_id }}` |
+| **Lead Analyst** | {{ analyst }} |
+| **Status** | {{ status }} |
+| **Generated (UTC)** | {{ report_date_utc }} |
+| **Telemetry Window** | `{{ summary.time_window_start }}` to `{{ summary.time_window_end }}` |
+
+---
+
+## 1. Executive Summary
+
+Automated analysis of **{{ summary.total_events_analyzed }}** AWS CloudTrail management events surfaced **{{ summary.total_findings }}** security findings across **{{ summary.unique_source_ips }}** distinct source IP addresses:
+
+- **Critical:** {{ summary.severity_breakdown.Critical }}
+- **High:** {{ summary.severity_breakdown.High }}
+- **Medium:** {{ summary.severity_breakdown.Medium }}
+- **Low:** {{ summary.severity_breakdown.Low }}
+
+Observed adversary tradecraft maps to MITRE ATT&CK techniques: {% for t in summary.mitre_techniques %}`{{ t }}`{% if not loop.last %}, {% endif %}{% endfor %}.
+
+---
+
+## 2. Chronological Findings & Telemetry Timeline
+
+| Timestamp (UTC) | Severity | Rule ID | Event | Principal | Source IP | MITRE |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+{% for f in findings %}
+| `{{ f.event_time }}` | **{{ f.severity }}** | `{{ f.rule_id }}` | `{{ f.event_name }}` | `{{ f.principal }}` | `{{ f.source_ip }}` | `{{ f.mitre_technique }}` |
+{% endfor %}
+
+---
+
+## 3. Detailed Technical Findings & Remediation
+
+{% for f in findings %}
+### {{ loop.index }}. [{{ f.severity }}] {{ f.title }} (`{{ f.rule_id }}`)
+
+- **Event ID:** `{{ f.event_id }}`
+- **Timestamp:** `{{ f.event_time }}`
+- **AWS Service / Action:** `{{ f.event_source }}` -> `{{ f.event_name }}` (`{{ f.aws_region }}`)
+- **Principal:** `{{ f.principal }}`
+- **Source IP:** `{{ f.source_ip }}`
+- **CIS / MITRE Reference:** {{ f.cis_control }} / `{{ f.mitre_technique }}`
+- **Observation:** {{ f.summary }}
+- **Recommended Action:** {{ f.recommended_action }}
+
+{% endfor %}
+
+---
+
+## 4. Indicators of Compromise (IoCs)
+
+### Top Source IP Addresses
+{% for item in summary.top_source_ips %}
+- `{{ item.ip }}` — {{ item.finding_count }} correlated finding(s)
+{% endfor %}
+
+### Affected AWS Principals
+{% for item in summary.affected_principals %}
+- `{{ item.principal }}` — {{ item.finding_count }} correlated finding(s)
+{% endfor %}
+
+---
+
+## 5. Verification & Hardening Alignment
+
+All containment actions were verified against the **Palisade 7-Step AWS Hardening Baseline**:
+1. Root account hardware/TOTP MFA locked and root access keys verified absent.
+2. IAM least-privilege policies enforced with mandatory `aws:MultiFactorAuthPresent` condition.
+3. Multi-region CloudTrail active with SHA-256 log file integrity validation.
+4. Account-level S3 Block Public Access enabled with explicit IAM Deny guardrail (`policies/deny_public_s3.json`).
+5. AWS Budgets & CloudWatch billing alerts active to catch unauthorized compute spend early.

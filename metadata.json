@@ -1,0 +1,6 @@
+{
+  "name": "Palisade",
+  "description": "Enterprise AWS cloud hardening workbench, CloudTrail log analyzer, and formal security incident report generator with a ready-to-use Python repository.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
