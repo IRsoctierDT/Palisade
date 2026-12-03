@@ -1,0 +1,81 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Dev server (npm run dev)",
+      "type": "node",
+      "request": "launch",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "skipFiles": [
+        "<node_internals>/**"
+      ]
+    },
+    {
+      "name": "Open dashboard in Chrome",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://localhost:3000",
+      "webRoot": "${workspaceFolder}"
+    },
+    {
+      "name": "Tests (pytest)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "pytest",
+      "args": [],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "Analyze sample CloudTrail logs",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/palisade/scripts/analyze_logs.py",
+      "args": [
+        "--input",
+        "data/sample_cloudtrail_logs.json",
+        "--output",
+        "output/analysis_findings.json"
+      ],
+      "cwd": "${workspaceFolder}/palisade",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "Generate incident report",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/palisade/scripts/generate_report.py",
+      "args": [
+        "--findings",
+        "output/analysis_findings.json",
+        "--template",
+        "templates/incident_report.md.j2",
+        "--output",
+        "output/incident_report.md",
+        "--incident-id",
+        "INC-2026-0412"
+      ],
+      "cwd": "${workspaceFolder}/palisade",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Dev server + Chrome",
+      "configurations": [
+        "Dev server (npm run dev)",
+        "Open dashboard in Chrome"
+      ],
+      "stopAll": true
+    }
+  ]
+}
