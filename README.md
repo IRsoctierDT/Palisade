@@ -11,6 +11,22 @@ Everything runs against a bundled 20-event sample CloudTrail dataset. No AWS cre
 
 ---
 
+## Dashboard Preview
+
+**Live preview:** https://irsoctierdt.github.io/Palisade/
+
+The workbench runs entirely in the browser against the bundled sample dataset.
+
+![Command dashboard](docs/preview/dashboard.png)
+
+![Log analysis lab](docs/preview/log-analysis.png)
+
+![AWS hardening guide](docs/preview/hardening.png)
+
+The preview is built and published by [`.github/workflows/pages.yml`](.github/workflows/pages.yml) (`npm run build`).
+
+---
+
 ## Repository Layout
 
 ```text
