@@ -152,6 +152,28 @@ React 19, TypeScript, Vite, Tailwind CSS.
 
 ---
 
+## Testing
+
+Unit tests use [pytest](https://docs.pytest.org) and live in `palisade/tests/`. Settings are in `pytest.ini`.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r palisade/requirements.txt
+python3 -m pytest
+```
+
+`palisade/tests/test_analyze_logs.py` covers the detection rules, the CloudTrail loader, the sample-dataset summary, and the analyze-then-render pipeline. Run pytest from the repository root.
+
+### Run/debug configurations
+
+| IDE | Location | Configurations |
+|---|---|---|
+| VS Code / Cursor | `.vscode/launch.json` | Dev server, Open dashboard in Chrome, Tests (pytest), Analyze sample CloudTrail logs, Generate incident report |
+| PyCharm / WebStorm | `.run/*.run.xml` | Dev server, Tests (pytest), Analyze sample logs, Generate incident report |
+
+---
+
 ## Configuration
 
 No environment variables are required. See [`.env.example`](.env.example).
