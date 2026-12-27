@@ -335,7 +335,7 @@ export function IncidentReportView({
                     return (
                       <tr key={`${f.eventId}-${f.ruleId}`}>
                         <td className="py-2.5 pl-4 pr-2 font-mono tabular-nums text-slate-600 whitespace-nowrap">
-                          {f.eventTime.replace('2026-04-12T', '').replace('Z', 'Z')}
+                          {f.eventTime.replace('2026-04-12T', '')}
                         </td>
                         <td className={`py-2.5 px-2 whitespace-nowrap font-semibold ${sevStyle.text}`}>
                           {f.severity}
